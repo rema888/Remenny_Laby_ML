@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -19,6 +20,8 @@ def run_logistic_regression(X, y, dataset_name):
     print(f"\nРезультаты для {dataset_name}:")
     print("Предсказания на тестовой выборке:", y_pred)
     print(f"Точность модели (score): {score:.4f}")
+
+    return clf
 
 
 # Загрузка датасета Iris
@@ -102,7 +105,10 @@ X_gen, y_gen = make_classification(
     n_clusters_per_class=1
 )
 
-# Отрисовка сгенерированного датасета
+# Бинарная классификация для сгенерированного датасета
+clf_gen = run_logistic_regression(X_gen, y_gen, "сгенерированного датасета")
+
+# Отрисовка сгенерированного датасета и разделяющей прямой
 plt.figure(figsize=(8, 6))
 for class_value, color in zip([0, 1], ['blue', 'red']):
     plt.scatter(
@@ -113,12 +119,17 @@ for class_value, color in zip([0, 1], ['blue', 'red']):
         alpha=0.7
     )
 
+# Построение разделяющей прямой по коэффициентам модели
+w1, w2 = clf_gen.coef_[0]
+b = clf_gen.intercept_[0]
+x_line = np.linspace(X_gen[:, 0].min(), X_gen[:, 0].max(), 100)
+y_line = -(w1 * x_line + b) / w2
+
+plt.plot(x_line, y_line, color='black', linestyle='--', linewidth=2, label='Разделяющая граница')
+
 plt.xlabel('Признак 1')
 plt.ylabel('Признак 2')
-plt.title('Сгенерированный датасет (make_classification)')
+plt.title('Сгенерированный датасет и граница классификации')
 plt.legend()
 plt.grid(True)
 plt.show()
-
-# Бинарная классификация для сгенерированного датасета
-run_logistic_regression(X_gen, y_gen, "сгенерированного датасета")
